@@ -1,0 +1,10 @@
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.pdf binary
+*.npy binary
+*.npz binary
+*.pth binary
+AttentionCNN_3Dreconstruction/weights/attentioncnn.pt filter=lfs diff=lfs merge=lfs -text

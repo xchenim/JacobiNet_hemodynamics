@@ -1,0 +1,48 @@
+{
+  "selected_pairs": 400,
+  "computed": 400,
+  "failed": 0,
+  "matched": 400,
+  "full_cohort": true,
+  "table2_cells_compared": 55,
+  "table2_cells_failed": 0,
+  "device": "cuda",
+  "torch": "2.4.1+cu124",
+  "rtol": 1e-05,
+  "atol": 1e-07,
+  "cfd_rerun": false,
+  "training_rerun": false,
+  "verified_date": "2026-11-04",
+  "timezone": "Asia/Hong_Kong",
+  "python": "3.12.4",
+  "gpu": "NVIDIA GeForce RTX 4090 D",
+  "inlet_contract_checks_passed": 9,
+  "weight_files_verified": 500,
+  "trained_tensors_unchanged": true,
+  "inlet_physics_unchanged": true,
+  "checkpoint_metadata_verified": true,
+  "array_comparisons": {
+    "velocity_m_s": {
+      "bitwise_equal_pairs": 400,
+      "max_abs_difference": 0.0
+    },
+    "pressure_pa": {
+      "bitwise_equal_pairs": 400,
+      "max_abs_difference": 0.0
+    },
+    "wss_pa": {
+      "bitwise_equal_pairs": 400,
+      "max_abs_difference": 0.0
+    },
+    "wall_speed_m_s": {
+      "bitwise_equal_pairs": 400,
+      "max_abs_difference": 0.0
+    },
+    "pressure_drop_pa": {
+      "bitwise_equal_pairs": 400,
+      "max_abs_difference": 0.0
+    }
+  },
+  "release_manifest_sha256": "72fbd8c54a194c46410283a9478dc3863c3bdcfd0e1264763efaf3c06c0be429",
+  "manuscript_table2_display_cells_matched": 55
+}
