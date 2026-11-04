@@ -56,6 +56,8 @@ data/processed/
 # External release data (instructions live in data/README.md)
 synthetic_100/
 evaluation/
+/data_opensource/
+/JacobiNet_hemodynamics_data.zip
 
 # Reference weights are intentional release artifacts
 !AttentionCNN_3Dreconstruction/weights/*.pt

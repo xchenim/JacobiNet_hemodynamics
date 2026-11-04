@@ -1,30 +1,46 @@
 # AttentionCNN 3D reconstruction
 
-Reconstruct 12 ordered `(x, y, z, radius)` points in metres from paired 128 x 128 relative distance-transform images. MSCBAM combines CBAM with multiscale radius pooling.
+Reconstruct 12 ordered `(x, y, z, radius)` points in metres from paired
+128 x 128 relative distance-transform images. MSCBAM combines CBAM with
+multiscale radius pooling. The pretrained checkpoint is
+[weights/attentioncnn.pt](weights/attentioncnn.pt), distributed through Git LFS.
 
-## Reproduce
+## Install
 
-External inputs will be hosted at
-[Xi-UST/JacobiNet_hemodynamics](https://huggingface.co/datasets/Xi-UST/JacobiNet_hemodynamics).
-The upload is pending; see [data setup](../data/README.md).
-
-Python 3.12. Keep this package beside `synthetic_100`; run from their parent directory:
+Python 3.12. Run from the repository root:
 
 ```bash
 python -m pip install torch==2.4.1 torchvision==0.19.1 --index-url https://download.pytorch.org/whl/cu124
 python -m pip install -r AttentionCNN_3Dreconstruction/requirements.txt
-python AttentionCNN_3Dreconstruction/reproduce/evaluate.py --output-root outputs/reconstruction_100
 ```
 
-Reads case `projections/` and `weights/attentioncnn.pt`; writes predictions, per-case metrics, and summary/confusion files. Use a new output directory outside code/data. For CPU, use `--device cpu` and the `cpu` wheel index.
+For CPU inference, install the CPU PyTorch wheels using the `cpu` wheel index.
 
-Evaluation uses float64 parameters, inputs, XYZ, labels, and metrics; attention pooling and radius decoding use float32, with radii exported as float64. Autocast/TF32 are disabled; no radius smoothing. Architecture and checkpoint SHA-256 are checked.
+## Generated example
 
-This evaluates 100 supplied cases, not the original 5,000-case test set.
+Generate one synthetic example with [RCA_generator](../RCA_generator/README.md),
+then run the pretrained model on it:
 
-## Train
+```bash
+python -m pip install -r RCA_generator/requirements.txt
+python RCA_generator/main.py --output-root outputs/reconstruction_demo_data --count 1 --seed 99 --split test
+python AttentionCNN_3Dreconstruction/predict.py --checkpoint AttentionCNN_3Dreconstruction/weights/attentioncnn.pt --dataset-root outputs/reconstruction_demo_data --split test --output-dir outputs/reconstruction_demo_prediction --device cpu --batch-size 1 --num-workers 0 --no-bf16 --no-tf32
+```
 
-[train.py](train.py) provides two-stage training and validation-based selection. Separate train/validation data and normalization statistics are required; `synthetic_100` is for evaluation. Use `python AttentionCNN_3Dreconstruction/train.py --help`.
+Use new output directories for each run. The prediction command verifies the
+checkpoint architecture and SHA-256, then writes `predictions.npz`, per-case
+metrics and a summary. The generated example demonstrates the input format
+and inference workflow.
+
+## Custom data and training
+
+[dataset.py](dataset.py) defines the paired-image and geometry-label formats
+for a dataset split. [predict.py](predict.py) provides prediction and evaluation
+for prepared datasets; use `--help` to inspect its options.
+
+[train.py](train.py) provides two-stage training and validation-based selection.
+Prepare separate training and validation splits and normalization statistics;
+use `python AttentionCNN_3Dreconstruction/train.py --help` for the arguments.
 
 ## License
 

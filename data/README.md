@@ -1,78 +1,82 @@
 # JacobiNet hemodynamics data
 
-Dataset location: **[Xi-UST/JacobiNet_hemodynamics on Hugging Face](https://huggingface.co/datasets/Xi-UST/JacobiNet_hemodynamics)**.
+The dataset is available at
+**[Xi-UST/JacobiNet_hemodynamics on Hugging Face](https://huggingface.co/datasets/Xi-UST/JacobiNet_hemodynamics)**.
+It contains geometry, meshes and Fluent case files for 100 vessels and four flow conditions.
 
-**Upload pending.** The repository is currently a placeholder according to the
-release plan. The layouts below describe the inputs needed for reproduction
-after upload; they do not imply that the files are already downloadable.
-This `data/` folder contains instructions, not the simulation dataset.
+## Download and extract
 
-## Required layout
+Download [JacobiNet_hemodynamics_data.zip](https://huggingface.co/datasets/Xi-UST/JacobiNet_hemodynamics/resolve/32f593d8ad7fe657503bbebd272a33aa0e68b2cd/JacobiNet_hemodynamics_data.zip?download=true)
+(approximately 11.16 GB) to the repository root. Extract it from that directory:
 
-Extract the data beside the code packages, preserving five-digit case IDs:
+```bash
+python -m zipfile -e JacobiNet_hemodynamics_data.zip .
+```
+
+The archive creates `data_opensource/`. Preserve the five-digit case IDs, including leading zeros.
 
 ```text
 JacobiNet_hemodynamics/
 |-- AttentionCNN_3Dreconstruction/
 |-- JacobiNetPINN_flowsolver/
 |-- RCA_generator/
-|-- synthetic_100/
+|-- data_opensource/
+|   |-- README.md
 |   |-- manifest.json
-|   |-- checksums.csv
-|   `-- cases/<case_id>/
-|       |-- case_metadata.json
-|       |-- centerline_sections.npz
-|       |-- train_1e-4.xlsx
-|       |-- post_5e-4.xlsx
-|       |-- projections/           # retain all reconstruction inputs
-|       `-- geometry/
-|           |-- inlet.stl
-|           `-- outlet.stl
-|-- evaluation/
-|   `-- peak_<velocity>/cases/<case_id>/
-|       |-- evaluation_arrays.npz
-|       `-- cfd_wall_faces.npz
+|   |-- geometry/<case_id>/
+|   |   |-- <case_id>.stl
+|   |   `-- centerline_sections.npz
+|   |-- mesh/<case_id>/
+|   |   `-- MESH.msh
+|   `-- simulation/<case_id>/
+|       |-- MESH_0.144.cas.h5
+|       |-- MESH_0.169.cas.h5
+|       |-- MESH_0.209.cas.h5
+|       `-- MESH_0.383.cas.h5
 `-- data/README.md
 ```
 
-The four `peak_<velocity>` directories are `peak_0.144`, `peak_0.169`,
-`peak_0.209`, and `peak_0.383`. Preserve the complete `synthetic_100` case
-directories and their manifest/checksums for reconstruction and training;
-the tree lists only the principal inputs. Flow replay requires the geometry
-NPZ, inlet/outlet STL files, and the two evaluation NPZ files per condition.
+There are **700 data files**: 100 STL files, 100 geometry NPZ files,
+100 meshes and 400 Fluent case files. `manifest.json` records the case IDs,
+relative paths, sizes and SHA-256 hashes. Open a `.cas.h5` file in Ansys Fluent
+to load its mesh and solver settings and run the corresponding simulation.
 
-## Conditions and verification
+## File verification
 
-| Evaluation directory | Flow checkpoint |
+The archive SHA-256 is:
+
+```text
+98af591bab01635180bb4d1af16b275704a7ed11fc263ec3ff237ecb098e66a8
+```
+
+Check the downloaded archive with:
+
+```bash
+python -c "import hashlib; print(hashlib.file_digest(open('JacobiNet_hemodynamics_data.zip', 'rb'), 'sha256').hexdigest())"
+```
+
+The [weight manifest](../JacobiNetPINN_flowsolver/reproduce/manifest.json)
+identifies the supplied checkpoints and their matching geometry. After installing
+the [flow dependencies](../JacobiNetPINN_flowsolver/README.md#install), verify them with:
+
+```bash
+python JacobiNetPINN_flowsolver/reproduce/audit_weights.py --geometry-root data_opensource/geometry --output-root outputs/weight_audit
+```
+
+## Flow prediction
+
+Use `data_opensource/geometry/<case_id>/centerline_sections.npz` with the same
+case ID under `JacobiNetPINN_flowsolver/weights/`. The four conditions correspond
+to these files:
+
+| Fluent case file | Flow checkpoint |
 |---|---|
-| `peak_0.144` | `pinn_0.144.pth` |
-| `peak_0.169` | `pinn_0.169.pth` |
-| `peak_0.209` | `pinn_0.209.pth` |
-| `peak_0.383` | `pinn_0.383.pth` |
+| `MESH_0.144.cas.h5` | `pinn_0.144.pth` |
+| `MESH_0.169.cas.h5` | `pinn_0.169.pth` |
+| `MESH_0.209.cas.h5` | `pinn_0.209.pth` |
+| `MESH_0.383.cas.h5` | `pinn_0.383.pth` |
 
-[The release manifest](../JacobiNetPINN_flowsolver/reproduce/manifest.json)
-records exact sizes and SHA-256 hashes for the weights, geometry, and
-matched evaluation arrays. It also records CFD pressure-drop references
-and the pooled Table 2 values. The evaluator verifies these identities before
-calculating metrics. It reads neither machine-specific paths inside weights
-nor local paths from the original experiment logs.
-
-`evaluation_arrays.npz` contains physical sample coordinates (`points_physical`,
-with Cartesian xyz in metres in its first three columns), matched CFD
-velocity/pressure, CFD axial velocity, and archived PINN predictions for replay
-comparison. `cfd_wall_faces.npz` contains `centroid_m`, `unit_normal`, `area_m2`,
-and `cfd_wss_pa`. All fields must originate from the corresponding inlet condition.
-
-Geometry, meshes and Fluent `.cas.h5` setup files alone are insufficient for
-Table 2 replay: include the matched CFD samples and wall-face references above.
-Original `.dat.h5` solutions may also be distributed for independent CFD checks;
-the replay script does not launch Fluent or regenerate CFD.
-
-## Commands
-
-The [flow README](../JacobiNetPINN_flowsolver/README.md) documents dependency
-installation, dataset-free weight verification, pointwise inference and full
-replay. The [reconstruction README](../AttentionCNN_3Dreconstruction/README.md)
-documents the paired-projection inputs. For data stored elsewhere, flow replay
-accepts `--geometry-root`, `--reference-root`, and repeated
-`--reference-dir PEAK=PATH` overrides.
+See the [pointwise prediction example](../JacobiNetPINN_flowsolver/README.md#predict-at-physical-points)
+for input coordinates, commands and output fields. For data stored elsewhere,
+pass its geometry directory to `audit_weights.py --geometry-root` and its case
+NPZ file to `predict.py --geometry`.

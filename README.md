@@ -40,9 +40,9 @@ Figure 2. <strong>Architecture of the proposed framework for coronary geometry r
 | [AttentionCNN_3Dreconstruction](AttentionCNN_3Dreconstruction/README.md) | Reconstruct vessel coordinates and radii from paired projection images. |
 | [JacobiNetPINN_flowsolver](JacobiNetPINN_flowsolver/README.md) | Train and evaluate JacobiNet coordinates and the physics-informed flow model. |
 | [RCA_generator](RCA_generator/README.md) | Generate synthetic single-RCA geometry and paired projection images. |
-| [JacobiNet_hemodynamics dataset](https://huggingface.co/datasets/Xi-UST/JacobiNet_hemodynamics) | Planned data release on Hugging Face. Upload is pending; see [data setup and required files](data/README.md). |
+| [JacobiNet_hemodynamics dataset](https://huggingface.co/datasets/Xi-UST/JacobiNet_hemodynamics) | Geometry, meshes and Fluent case files for 100 vessels. See [download and setup](data/README.md). |
 
-The model packages include their reference weights and reproduction entrypoints.
+The model packages include pretrained weights, inference tools and training code.
 See each package README for the tested environment, installation, inputs, outputs,
 and training commands.
 
@@ -61,29 +61,23 @@ cd JacobiNet_hemodynamics
 git lfs pull
 ```
 
-## Reproduce the supplied cohort
+## Use the published data
 
-Install the dependencies in the relevant package README. The weight audit runs
-without the external dataset:
-
-```bash
-python JacobiNetPINN_flowsolver/reproduce/audit_weights.py --output-root outputs/weight_audit
-```
-
-After the [Hugging Face dataset](https://huggingface.co/datasets/Xi-UST/JacobiNet_hemodynamics)
-has been uploaded, place `synthetic_100/` and `evaluation/` at the repository root
-as described in [data setup](data/README.md), then run:
+Download and extract `JacobiNet_hemodynamics_data.zip` using the
+[data setup instructions](data/README.md). The archive creates
+`data_opensource/`, with `geometry/`, `mesh/` and `simulation/` subdirectories.
+Install the dependencies in the relevant package README, then verify the weights
+against the supplied geometry:
 
 ```bash
-python AttentionCNN_3Dreconstruction/reproduce/evaluate.py --output-root outputs/reconstruction_100
-python JacobiNetPINN_flowsolver/reproduce/evaluate.py --output-root outputs/flow_400
+python JacobiNetPINN_flowsolver/reproduce/audit_weights.py --geometry-root data_opensource/geometry --output-root outputs/weight_audit
 ```
 
-Use new output directories outside the code and input data. These entrypoints
-evaluate the supplied cohort; they do not generate meshes or solve new CFD cases.
-Flow replay loads both checkpoint formats and recomputes fields, pressure drop
-and wall shear stress across 100 geometries × four conditions, with 55 pooled
-Table 2 mean/SD comparisons.
+The [flow inference example](JacobiNetPINN_flowsolver/README.md#predict-at-physical-points)
+predicts velocity and pressure at coordinates in a supplied vessel. The
+[reconstruction example](AttentionCNN_3Dreconstruction/README.md#generated-example)
+uses a synthetic sample produced by [RCA_generator](RCA_generator/README.md).
+Use new output directories outside the code and input data.
 
 ## License scope
 

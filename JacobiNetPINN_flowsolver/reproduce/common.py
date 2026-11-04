@@ -20,7 +20,7 @@ def read_manifest():
 
 def verify_file(path, record):
     if not path.is_file():
-        raise FileNotFoundError(f"Missing release input: {path}. See data/README.md for the pending dataset release.")
+        raise FileNotFoundError(f"Input file not found: {path}. Check the supplied input paths.")
     if path.stat().st_size != record["bytes"] or file_sha256(path) != record["sha256"]:
         raise ValueError(f"Release input size/SHA-256 mismatch: {path}")
 

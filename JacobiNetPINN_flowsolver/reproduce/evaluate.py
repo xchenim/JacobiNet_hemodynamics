@@ -165,7 +165,7 @@ def main(argv=None):
             raise ValueError("Unknown reference inlet peak")
         references[float(peak)] = Path(path)
     if not args.geometry_root.is_dir() or any(not references[r["peak_m_s"]].is_dir() for r in records):
-        parser.error("Matching geometry/CFD references are missing. See data/README.md; the new dataset upload is pending.")
+        parser.error("Input directories not found. Check --geometry-root, --reference-root and --reference-dir.")
     if args.device == "cuda" and not torch.cuda.is_available():
         parser.error("CUDA unavailable; use --device cpu for a CPU replay")
     output = prepare_output(args.output_root, [args.geometry_root, args.weights_root, *references.values()])
